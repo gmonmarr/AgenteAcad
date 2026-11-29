@@ -16,7 +16,7 @@ from docling_core.types.doc import PictureItem, TableItem
 from opensearchpy import OpenSearch
 from qdrant_client import QdrantClient, models
 
-from db import bump_epoch, connection, init_db
+from db import bump_epoch, connection, init_db, record_model_events
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -73,7 +73,8 @@ def ensure_indexes():
         })
 
 
-def embed_documents(texts: list[str]) -> list[list[float]]:
+def embed_documents(texts: list[str], paper_id: uuid.UUID) -> list[list[float]]:
+    started = time.monotonic()
     with httpx.Client(timeout=180) as client:
         response = client.post(f"{EMBED_URL}/v2/embed", json={
             "model": EMBED_MODEL, "input_type": "document", "texts": texts,
@@ -83,10 +84,13 @@ def embed_documents(texts: list[str]) -> list[list[float]]:
         vectors = response.json()["embeddings"]["float"]
     if len(vectors) != len(texts) or any(len(vector) != 2048 for vector in vectors):
         raise RuntimeError("Embedding response has unexpected dimensions")
+    record_model_events([{"model": EMBED_MODEL, "service": "vllm", "operation": "document embedding",
+                          "items": len(texts), "latency_ms": int((time.monotonic() - started) * 1000)}], paper_id=paper_id)
     return vectors
 
 
-def describe_picture(image_bytes: bytes, caption: str) -> str:
+def describe_picture(image_bytes: bytes, caption: str, paper_id: uuid.UUID) -> str:
+    started = time.monotonic()
     encoded = base64.b64encode(image_bytes).decode()
     with httpx.Client(timeout=180) as client:
         response = client.post(f"{OLLAMA_URL}/api/chat", json={
@@ -98,9 +102,14 @@ def describe_picture(image_bytes: bytes, caption: str) -> str:
             "options": {"num_ctx": 4096, "num_predict": 300, "temperature": 0.1},
         })
         response.raise_for_status()
-        description = response.json()["message"]["content"].strip()
+        result = response.json()
+        description = result["message"]["content"].strip()
     if not description:
         raise RuntimeError("Vision model returned an empty figure description")
+    record_model_events([{"model": "qwen2.5vl:7b", "service": "ollama", "operation": "figure description",
+                          "latency_ms": int((time.monotonic() - started) * 1000),
+                          "input_tokens": result.get("prompt_eval_count"),
+                          "output_tokens": result.get("eval_count")}], paper_id=paper_id)
     return f"Caption: {caption}\nDescription: {description}"
 
 
@@ -168,7 +177,7 @@ def extract(pdf_path: Path, paper_id: uuid.UUID) -> tuple[list[dict], int]:
             image_bytes = buffer.getvalue()
             image_path.write_bytes(image_bytes)
             caption = item.caption_text(doc) or f"Figure {picture_no}"
-            content = describe_picture(image_bytes, caption)
+            content = describe_picture(image_bytes, caption, paper_id)
             special.append({"id": uuid.uuid4(), "paper_id": paper_id,
                             "page_no": page_no, "kind": "figure", "section": section,
                             "content": content,
@@ -218,7 +227,7 @@ def process(paper_id: uuid.UUID):
     set_progress(paper_id, "indexing", 75, 0, len(chunks))
     for start in range(0, len(chunks), 8):
         batch = chunks[start:start + 8]
-        vectors = embed_documents([chunk["content"] for chunk in batch])
+        vectors = embed_documents([chunk["content"] for chunk in batch], paper_id)
         qdrant.upsert(collection_name=CHUNK_COLLECTION, points=[
             models.PointStruct(
                 id=str(chunk["id"]), vector=vector,

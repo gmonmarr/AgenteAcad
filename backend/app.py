@@ -5,11 +5,12 @@ import re
 import time
 import uuid
 from array import array
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
 import redis
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from opensearchpy import OpenSearch
 from pydantic import BaseModel, Field, ValidationError
@@ -18,7 +19,7 @@ from pydantic_ai.models.ollama import OllamaModel
 from pydantic_ai.providers.ollama import OllamaProvider
 from qdrant_client import QdrantClient, models
 
-from db import bump_epoch, connection, corpus_epoch, hash_password, init_db, new_session, session_user, verify_password
+from db import bump_epoch, connection, corpus_epoch, hash_password, init_db, new_session, record_model_events, session_user, verify_password
 
 
 PAPER_DIR = Path(os.environ.get("PAPER_DIR", "/data/papers"))
@@ -92,8 +93,8 @@ def search_active_papers(ctx: RunContext[dict], query: str) -> str:
     paper_ids = ctx.deps["paper_ids"]
     if not paper_ids:
         return "No active papers."
-    vector = embed(query[:4000], "query")
-    candidates = retrieve(query[:4000], vector, paper_ids)
+    vector = embed(query[:4000], "query", ctx.deps["usage_events"])
+    candidates = retrieve(query[:4000], vector, paper_ids, ctx.deps["usage_events"])
     ids = [uuid.UUID(item["id"]) for item in candidates]
     if not ids:
         return "No additional evidence found."
@@ -236,7 +237,8 @@ def add_citation_quotes(conn, answers: list[dict]) -> list[dict]:
     return answers
 
 
-def embed(text: str, input_type: str) -> list[float]:
+def embed(text: str, input_type: str, usage_events: list[dict] | None = None) -> list[float]:
+    started = time.monotonic()
     try:
         with httpx.Client(timeout=120) as client:
             response = client.post(
@@ -248,6 +250,9 @@ def embed(text: str, input_type: str) -> list[float]:
             vector = response.json()["embeddings"]["float"][0]
         if len(vector) != 2048:
             raise ValueError("Embedding dimension changed")
+        if usage_events is not None:
+            usage_events.append({"model": EMBED_MODEL, "service": "vllm", "operation": f"{input_type} embedding",
+                                 "latency_ms": int((time.monotonic() - started) * 1000)})
         return vector
     except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
         raise HTTPException(503, f"Embedding service unavailable: {exc}") from exc
@@ -325,7 +330,7 @@ def purge_user_cache(user_id: uuid.UUID, current_epoch: int) -> int:
     return removed
 
 
-def retrieve(question: str, vector: list[float], paper_ids: list[str]) -> list[dict]:
+def retrieve(question: str, vector: list[float], paper_ids: list[str], usage_events: list[dict] | None = None) -> list[dict]:
     # Rank fusion gives both semantic and exact terminology matches a chance to reach reranking.
     source = ["paper_id", "page_no", "kind", "section", "content"]
     semantic = search.search(index=SEARCH_INDEX, body={
@@ -347,6 +352,7 @@ def retrieve(question: str, vector: list[float], paper_ids: list[str]) -> list[d
     choices = sorted(candidates.values(), key=lambda item: item["score"], reverse=True)[:24]
     if not choices:
         return []
+    rerank_started = time.monotonic()
     try:
         with httpx.Client(timeout=90) as client:
             response = client.post(f"{RERANK_URL}/rerank", json={
@@ -355,12 +361,21 @@ def retrieve(question: str, vector: list[float], paper_ids: list[str]) -> list[d
             })
             response.raise_for_status()
             ranked = [choices[item["index"]] for item in response.json()["results"]]
+        if usage_events is not None:
+            usage_events.append({"model": RERANK_MODEL, "service": "vllm", "operation": "rerank",
+                                 "items": len(choices), "latency_ms": int((time.monotonic() - rerank_started) * 1000)})
         return ranked[:8]
     except (httpx.HTTPError, KeyError, IndexError, ValueError):
+        if usage_events is not None:
+            usage_events.append({"model": RERANK_MODEL, "service": "vllm", "operation": "rerank",
+                                 "status": "fallback", "items": len(choices),
+                                 "latency_ms": int((time.monotonic() - rerank_started) * 1000)})
         return choices[:8]
 
 
-def generate(question: str, evidence: list[dict], prior_turns: list[dict], paper_ids: list[str]):
+def generate(question: str, evidence: list[dict], prior_turns: list[dict], paper_ids: list[str],
+             usage_events: list[dict] | None = None):
+    generation_started = time.monotonic()
     evidence = list(evidence)
     labels = {f"E{index + 1}": item["id"] for index, item in enumerate(evidence)}
     evidence_text = "\n\n".join(
@@ -385,7 +400,7 @@ def generate(question: str, evidence: list[dict], prior_turns: list[dict], paper
         f"{history_section}"
         f"New question: {question}\n\nEvidence:\n{evidence_text}"
     )
-    deps = {"paper_ids": paper_ids, "evidence": evidence}
+    deps = {"paper_ids": paper_ids, "evidence": evidence, "usage_events": usage_events if usage_events is not None else []}
     result = answer_agent.run_sync(
         prompt, deps=deps,
         model_settings=ModelSettings(temperature=0.1, max_tokens=512, timeout=180),
@@ -440,6 +455,10 @@ def generate(question: str, evidence: list[dict], prior_turns: list[dict], paper
         raise HTTPException(502, "Answer is empty")
     parsed.answer = re.sub(r"\s*\[E\d+\]", "", parsed.answer).strip()
     parsed.citations = [labels[label] for label in parsed.citations]
+    if usage_events is not None:
+        usage_events.append({"model": ANSWER_MODEL, "service": "ollama", "operation": "answer",
+                             "latency_ms": int((time.monotonic() - generation_started) * 1000),
+                             "input_tokens": total_input_tokens, "output_tokens": total_output_tokens})
     return parsed, total_input_tokens, total_output_tokens, evidence
 
 
@@ -524,6 +543,97 @@ def admin_papers(admin=Depends(admin_user)):
         return conn.execute("SELECT * FROM papers ORDER BY created_at DESC").fetchall()
 
 
+@app.get("/api/admin/papers/{paper_id}/chunks")
+def admin_paper_chunks(
+    paper_id: uuid.UUID,
+    page: int = Query(default=1, ge=1),
+    kind: str | None = Query(default=None),
+    section: str | None = Query(default=None, max_length=200),
+    q: str | None = Query(default=None, max_length=200),
+    admin=Depends(admin_user),
+):
+    if kind and kind not in ("text", "table", "figure"):
+        raise HTTPException(422, "Invalid chunk kind")
+    filters = ["paper_id=%s"]
+    params = [paper_id]
+    if kind:
+        filters.append("kind=%s")
+        params.append(kind)
+    if section:
+        filters.append("section=%s")
+        params.append(section)
+    if q:
+        filters.append("content ILIKE %s")
+        params.append(f"%{q}%")
+    where = " AND ".join(filters)
+    with connection() as conn:
+        paper = conn.execute("SELECT id,title,status,page_count FROM papers WHERE id=%s", (paper_id,)).fetchone()
+        if not paper:
+            raise HTTPException(404, "Paper not found")
+        groups = conn.execute(
+            "SELECT kind,section,count(*) AS count FROM chunks WHERE paper_id=%s "
+            "GROUP BY kind,section ORDER BY section,kind", (paper_id,),
+        ).fetchall()
+        total = conn.execute(f"SELECT count(*) AS count FROM chunks WHERE {where}", params).fetchone()["count"]
+        rows = conn.execute(
+            "SELECT id,page_no,kind,section,content,image_path IS NOT NULL AS has_image "
+            f"FROM chunks WHERE {where} ORDER BY page_no,section,kind,id LIMIT 30 OFFSET %s",
+            [*params, (page - 1) * 30],
+        ).fetchall()
+    return {"paper": paper, "groups": groups, "total": total, "page": page, "page_size": 30, "chunks": rows}
+
+
+@app.get("/api/admin/papers/{paper_id}/chunks/{chunk_id}/image")
+def admin_chunk_image(paper_id: uuid.UUID, chunk_id: uuid.UUID, admin=Depends(admin_user)):
+    with connection() as conn:
+        chunk = conn.execute(
+            "SELECT image_path FROM chunks WHERE paper_id=%s AND id=%s AND kind='figure'",
+            (paper_id, chunk_id),
+        ).fetchone()
+    if not chunk or not chunk["image_path"]:
+        raise HTTPException(404, "Figure image not found")
+    image_path = Path(chunk["image_path"]).resolve()
+    if not image_path.is_relative_to(PAPER_DIR.resolve()) or not image_path.name.startswith(f"{paper_id}-figure-") or not image_path.is_file():
+        raise HTTPException(404, "Figure image not found")
+    return FileResponse(image_path, media_type="image/png", content_disposition_type="inline")
+
+
+@app.get("/api/admin/papers/{paper_id}/opensearch")
+def admin_paper_opensearch(paper_id: uuid.UUID, page: int = Query(default=1, ge=1, le=1000),
+                           kind: str | None = Query(default=None), admin=Depends(admin_user)):
+    if kind and kind not in ("text", "table", "figure"):
+        raise HTTPException(422, "Invalid chunk kind")
+    with connection() as conn:
+        paper = conn.execute("SELECT id,title FROM papers WHERE id=%s", (paper_id,)).fetchone()
+    if not paper:
+        raise HTTPException(404, "Paper not found")
+    if not search.indices.exists(index=SEARCH_INDEX):
+        return {"paper": paper, "index": SEARCH_INDEX, "total": 0, "page": page,
+                "page_size": 10, "knn_enabled": False, "vector_mapping": None, "hits": []}
+    definition = search.indices.get(index=SEARCH_INDEX)[SEARCH_INDEX]
+    index_settings = definition["settings"]["index"]
+    mapping = definition["mappings"]["properties"]["embedding"]
+    filters = [{"term": {"paper_id": str(paper_id)}}]
+    if kind:
+        filters.append({"term": {"kind": kind}})
+    result = search.search(index=SEARCH_INDEX, body={
+        "from": (page - 1) * 10, "size": 10, "track_total_hits": True,
+        "sort": [{"page_no": "asc"}],
+        "query": {"bool": {"filter": filters}},
+        "_source": ["page_no", "kind", "section", "content", "embedding"],
+    })
+    hits = []
+    for hit in result["hits"]["hits"]:
+        source = hit["_source"]
+        vector = source.get("embedding", [])
+        hits.append({"id": hit["_id"], "page_no": source["page_no"], "kind": source["kind"],
+                     "section": source.get("section"), "content_preview": source["content"][:260],
+                     "vector_dimension": len(vector), "embedding": vector})
+    return {"paper": paper, "index": SEARCH_INDEX, "total": result["hits"]["total"]["value"],
+            "page": page, "page_size": 10, "knn_enabled": str(index_settings.get("knn")).lower() == "true",
+            "vector_mapping": mapping, "hits": hits}
+
+
 @app.get("/api/papers")
 def active_papers(user=Depends(user_from_token)):
     with connection() as conn:
@@ -603,6 +713,7 @@ def paper_file(paper_id: uuid.UUID, user=Depends(user_from_token)):
 @app.post("/api/ask")
 def ask(request: AskRequest, user=Depends(user_from_token)):
     started = time.monotonic()
+    usage_events: list[dict] = []
     with connection() as conn:
         epoch = corpus_epoch(conn)
         papers = conn.execute("SELECT id FROM papers WHERE status='ready' AND active=true").fetchall()
@@ -633,7 +744,7 @@ def ask(request: AskRequest, user=Depends(user_from_token)):
     cached, cache_type = find_cache(namespace, cache_question, None)
     vector = None
     if not cached and paper_ids:
-        vector = embed(cache_question, "query")
+        vector = embed(cache_question, "query", usage_events)
         cached, cache_type = find_cache(namespace, cache_question, vector)
     input_tokens = output_tokens = 0
     if cached:
@@ -647,7 +758,7 @@ def ask(request: AskRequest, user=Depends(user_from_token)):
         answer_data = {"answer": "No papers are currently active.", "citations": [], "insufficient_evidence": True}
     else:
         try:
-            candidates = retrieve(retrieval_question, vector, paper_ids)
+            candidates = retrieve(retrieval_question, vector, paper_ids, usage_events)
         except Exception as exc:
             raise HTTPException(503, f"Search service unavailable: {exc}") from exc
         ids = [uuid.UUID(item["id"]) for item in candidates]
@@ -669,7 +780,7 @@ def ask(request: AskRequest, user=Depends(user_from_token)):
         else:
             try:
                 generated, input_tokens, output_tokens, evidence = generate(
-                    request.question, evidence, prior_turns, paper_ids
+                    request.question, evidence, prior_turns, paper_ids, usage_events
                 )
             except HTTPException:
                 raise
@@ -701,6 +812,7 @@ def ask(request: AskRequest, user=Depends(user_from_token)):
             (answer_id, conversation_id, user["id"], request.question, answer_data["answer"],
              json.dumps(answer_data["citations"]), cache_type, latency_ms, input_tokens, output_tokens),
         )
+    record_model_events(usage_events, answer_id=answer_id)
     return {"id": answer_id, "conversation_id": conversation_id, **answer_data,
             "cache_type": cache_type, "latency_ms": latency_ms,
             "input_tokens": input_tokens, "output_tokens": output_tokens}
@@ -741,12 +853,32 @@ def feedback(answer_id: uuid.UUID, request: FeedbackRequest, user=Depends(user_f
 
 
 @app.get("/api/admin/answers")
-def admin_answers(admin=Depends(admin_user)):
+def admin_answers(days: str = Query(default="all"), user_id: uuid.UUID | None = None,
+                  paper_id: uuid.UUID | None = None, cache_type: str | None = None,
+                  admin=Depends(admin_user)):
+    if days not in ("7", "30", "90", "365", "all"):
+        raise HTTPException(422, "Invalid date range")
+    if cache_type and cache_type not in ("none", "exact", "semantic"):
+        raise HTTPException(422, "Invalid cache type")
+    filters = ["true"]
+    params = []
+    if days != "all":
+        filters.append("a.created_at >= %s")
+        params.append(datetime.now(timezone.utc) - timedelta(days=int(days)))
+    if user_id:
+        filters.append("a.user_id = %s")
+        params.append(user_id)
+    if paper_id:
+        filters.append("a.citations @> jsonb_build_array(jsonb_build_object('paper_id', %s::text))")
+        params.append(str(paper_id))
+    if cache_type:
+        filters.append("a.cache_type = %s")
+        params.append(cache_type)
     with connection() as conn:
         return conn.execute(
             "SELECT a.id,a.conversation_id,a.question,a.answer,a.citations,a.cache_type,a.latency_ms,a.input_tokens,a.output_tokens,"
             "a.feedback,a.created_at,u.email AS user_email FROM answers a JOIN users u ON u.id=a.user_id "
-            "ORDER BY a.created_at DESC LIMIT 500"
+            f"WHERE {' AND '.join(filters)} ORDER BY a.created_at DESC LIMIT 500", params,
         ).fetchall()
 
 
@@ -754,7 +886,7 @@ def admin_answers(admin=Depends(admin_user)):
 def admin_stats(admin=Depends(admin_user)):
     with connection() as conn:
         return conn.execute(
-            "SELECT count(*) AS answer_count, count(DISTINCT conversation_id) AS conversation_count, "
+            "SELECT count(*) AS answer_count, (SELECT count(*) FROM conversations) AS conversation_count, "
             "round(avg(latency_ms))::integer AS avg_latency_ms, "
             "coalesce(sum(input_tokens),0) AS input_tokens, "
             "coalesce(sum(output_tokens),0) AS output_tokens, "
@@ -765,6 +897,121 @@ def admin_stats(admin=Depends(admin_user)):
             "round(avg(latency_ms) FILTER (WHERE cache_type<>'none'))::integer AS avg_cached_ms "
             "FROM answers"
         ).fetchone()
+
+
+@app.get("/api/admin/models")
+def admin_models(admin=Depends(admin_user)):
+    services = {}
+    with httpx.Client(timeout=5) as client:
+        for name, url in (("embed", f"{EMBED_URL}/v1/models"),
+                          ("rerank", f"{RERANK_URL}/v1/models"),
+                          ("ollama-installed", f"{OLLAMA_URL}/api/tags"),
+                          ("ollama-loaded", f"{OLLAMA_URL}/api/ps")):
+            try:
+                response = client.get(url)
+                response.raise_for_status()
+                payload = response.json()
+                models_found = payload.get("data", payload.get("models", []))
+                services[name] = {"available": True, "models": [
+                    item.get("id") or item.get("name") or item.get("model") for item in models_found
+                ]}
+            except (httpx.HTTPError, ValueError, TypeError) as exc:
+                services[name] = {"available": False, "models": [], "error": str(exc)[:200]}
+    configured = [
+        ("Query and document embeddings", "vLLM", "embed", EMBED_MODEL),
+        ("Passage reranking", "vLLM", "rerank", RERANK_MODEL),
+        ("Cited answers", "Ollama", "ollama-installed", ANSWER_MODEL),
+        ("Figure descriptions", "Ollama", "ollama-installed", "qwen2.5vl:7b"),
+    ]
+    models_status = []
+    for role, runtime, service, model in configured:
+        models_status.append({"role": role, "runtime": runtime, "model": model,
+                              "available": model in services[service]["models"],
+                              "loaded": model in services["ollama-loaded"]["models"] if runtime == "Ollama" else None})
+    return {"checked_at": datetime.now(timezone.utc), "models": models_status, "services": services}
+
+
+@app.get("/api/admin/metrics")
+def admin_metrics(days: str = Query(default="30"), user_id: uuid.UUID | None = None,
+                  paper_id: uuid.UUID | None = None, cache_type: str | None = None,
+                  admin=Depends(admin_user)):
+    if days not in ("7", "30", "90", "365", "all"):
+        raise HTTPException(422, "Days must be 7, 30, 90, 365, or all")
+    if cache_type and cache_type not in ("none", "exact", "semantic"):
+        raise HTTPException(422, "Invalid cache type")
+    since = datetime.now(timezone.utc) - timedelta(days=int(days)) if days != "all" else None
+    filters = ["true"]
+    params = []
+    if since:
+        filters.append("a.created_at >= %s")
+        params.append(since)
+    if user_id:
+        filters.append("a.user_id = %s")
+        params.append(user_id)
+    if paper_id:
+        filters.append("a.citations @> jsonb_build_array(jsonb_build_object('paper_id', %s::text))")
+        params.append(str(paper_id))
+    if cache_type:
+        filters.append("a.cache_type = %s")
+        params.append(cache_type)
+    where = " AND ".join(filters)
+    usage_filters = ["true"]
+    usage_params = []
+    if since:
+        usage_filters.append("m.created_at >= %s")
+        usage_params.append(since)
+    if user_id:
+        usage_filters.append("a.user_id = %s")
+        usage_params.append(user_id)
+    if paper_id:
+        usage_filters.append("(m.paper_id = %s OR a.citations @> jsonb_build_array(jsonb_build_object('paper_id', %s::text)))")
+        usage_params.extend([paper_id, str(paper_id)])
+    if cache_type:
+        usage_filters.append("a.cache_type = %s")
+        usage_params.append(cache_type)
+    with connection() as conn:
+        summary = conn.execute(
+            "SELECT count(*) AS answer_count,count(DISTINCT conversation_id) AS filtered_conversations,"
+            "round(avg(latency_ms))::integer AS avg_latency_ms,"
+            "round(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms))::integer AS p95_latency_ms,"
+            "coalesce(sum(input_tokens),0) AS input_tokens,coalesce(sum(output_tokens),0) AS output_tokens,"
+            "count(*) FILTER (WHERE cache_type <> 'none') AS cache_hits,"
+            "count(*) FILTER (WHERE feedback=1) AS likes,count(*) FILTER (WHERE feedback=-1) AS dislikes,"
+            "round(avg(latency_ms) FILTER (WHERE cache_type='none'))::integer AS avg_uncached_ms,"
+            "round(avg(latency_ms) FILTER (WHERE cache_type<>'none'))::integer AS avg_cached_ms "
+            f"FROM answers a WHERE {where}", params,
+        ).fetchone()
+        conversation_filters = ["true"]
+        conversation_params = []
+        if since:
+            conversation_filters.append("created_at >= %s")
+            conversation_params.append(since)
+        if user_id:
+            conversation_filters.append("user_id = %s")
+            conversation_params.append(user_id)
+        summary["total_conversations"] = conn.execute(
+            f"SELECT count(*) AS count FROM conversations WHERE {' AND '.join(conversation_filters)}",
+            conversation_params,
+        ).fetchone()["count"]
+        daily = conn.execute(
+            "SELECT date_trunc('day',a.created_at)::date AS day,count(*) AS answers,"
+            "count(*) FILTER (WHERE a.cache_type <> 'none') AS cache_hits,"
+            "round(avg(a.latency_ms))::integer AS avg_latency_ms,"
+            "round(percentile_cont(0.95) WITHIN GROUP (ORDER BY a.latency_ms))::integer AS p95_latency_ms "
+            f"FROM answers a WHERE {where} GROUP BY 1 ORDER BY 1", params,
+        ).fetchall()
+        usage = conn.execute(
+            "SELECT m.model_name,m.service,m.operation,count(*) AS calls,coalesce(sum(m.items),0) AS items,"
+            "round(avg(m.latency_ms))::integer AS avg_latency_ms,"
+            "sum(m.input_tokens) AS input_tokens,sum(m.output_tokens) AS output_tokens,"
+            "count(*) FILTER (WHERE m.status='historical') AS historical_calls,"
+            "count(*) FILTER (WHERE m.status='fallback') AS fallback_calls "
+            "FROM model_usage m LEFT JOIN answers a ON a.id=m.answer_id "
+            f"WHERE {' AND '.join(usage_filters)} GROUP BY m.model_name,m.service,m.operation "
+            "ORDER BY calls DESC,m.model_name", usage_params,
+        ).fetchall()
+    return {"summary": summary, "daily": daily, "model_usage": usage,
+            "filters": {"days": days, "user_id": user_id, "paper_id": paper_id, "cache_type": cache_type}}
 
 
 @app.delete("/api/admin/answers/{answer_id}")

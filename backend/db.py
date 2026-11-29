@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import os
 import secrets
 from contextlib import contextmanager
@@ -91,6 +92,29 @@ CREATE TABLE IF NOT EXISTS answers (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS answers_user_created_idx ON answers(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS model_usage (
+  id bigserial PRIMARY KEY,
+  model_name text NOT NULL,
+  service text NOT NULL,
+  operation text NOT NULL,
+  status text NOT NULL DEFAULT 'ok',
+  items integer NOT NULL DEFAULT 1,
+  latency_ms integer,
+  input_tokens integer,
+  output_tokens integer,
+  answer_id uuid REFERENCES answers(id) ON DELETE CASCADE,
+  paper_id uuid REFERENCES papers(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS model_usage_created_idx ON model_usage(created_at DESC);
+CREATE INDEX IF NOT EXISTS model_usage_answer_idx ON model_usage(answer_id);
+CREATE UNIQUE INDEX IF NOT EXISTS model_usage_answer_unique_idx ON model_usage(answer_id) WHERE operation='answer';
+INSERT INTO model_usage (model_name,service,operation,status,items,input_tokens,output_tokens,answer_id,created_at)
+SELECT 'nemotron-3-nano:4b','ollama','answer','historical',1,a.input_tokens,a.output_tokens,a.id,a.created_at
+FROM answers a
+WHERE a.input_tokens + a.output_tokens > 0
+AND NOT EXISTS (SELECT 1 FROM model_usage m WHERE m.answer_id=a.id AND m.operation='answer')
+ON CONFLICT DO NOTHING;
 """
 
 
@@ -107,6 +131,23 @@ def init_db():
                 "INSERT INTO users (id,email,password_hash,role) VALUES (gen_random_uuid(),%s,%s,'admin')",
                 (admin_email, hash_password(admin_password)),
             )
+
+
+def record_model_events(events: list[dict], answer_id=None, paper_id=None):
+    if not events:
+        return
+    try:
+        with connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.executemany(
+                    "INSERT INTO model_usage (model_name,service,operation,status,items,latency_ms,"
+                    "input_tokens,output_tokens,answer_id,paper_id) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                    [(event["model"], event["service"], event["operation"], event.get("status", "ok"),
+                      event.get("items", 1), event.get("latency_ms"), event.get("input_tokens"),
+                      event.get("output_tokens"), answer_id, paper_id) for event in events],
+                )
+    except psycopg.Error:
+        logging.getLogger("paper-usage").exception("Could not save model usage telemetry")
 
 
 def hash_password(password: str) -> str:
