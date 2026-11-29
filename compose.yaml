@@ -1,0 +1,177 @@
+name: paper-analysis
+
+services:
+  postgres:
+    image: postgres@sha256:aaa10f7ba7328b4a221a6c3184d83eef885bd16bf1f6de864757863156b0a4d1
+    environment:
+      POSTGRES_DB: papers
+      POSTGRES_USER: papers
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U papers -d papers"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis@sha256:ca1cb6df9313d0186b68f19b60fc2802e0c76e8542b2c05650b560e7bbb3cc8f
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant@sha256:45f8e3ddc2570a4d029877e1b5ec1045c19b3852b4e22a55c7f43b05aea0ca89
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  opensearch:
+    image: opensearchproject/opensearch@sha256:02358b2be62b268a404a54581184d027ac0dfa8f875be15fe4c4fa3f8884f464
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      bootstrap.memory_lock: "true"
+    ulimits:
+      memlock: {soft: -1, hard: -1}
+      nofile: {soft: 65536, hard: 65536}
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama@sha256:ab28cc8337abd53e03d21a3d160f3fff2e798ff13d0eb6125284622f9074e5ac
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add: ["${RENDER_GID:-992}"]
+    environment:
+      OLLAMA_KEEP_ALIVE: "0"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_CONTEXT_LENGTH: "4096"
+    volumes:
+      - paper_ollama_models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+    restart: unless-stopped
+
+  ollama-models:
+    image: ollama/ollama@sha256:ab28cc8337abd53e03d21a3d160f3fff2e798ff13d0eb6125284622f9074e5ac
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["set -e; ollama show nemotron-3-nano:4b >/dev/null 2>&1 || ollama pull nemotron-3-nano:4b; ollama show qwen2.5vl:7b >/dev/null 2>&1 || ollama pull qwen2.5vl:7b"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    depends_on:
+      ollama: {condition: service_healthy}
+
+  embed:
+    image: vllm/vllm-openai-rocm@sha256:3cb773d23f063afa86291ef75773cdd486154ddea94c213300f4ed7cc42b7af1
+    command: ["nvidia/Nemotron-3-Embed-1B-BF16", "--host", "0.0.0.0", "--port", "8000", "--runner", "pooling", "--max-model-len", "4096", "--gpu-memory-utilization", "0.25"]
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add: ["${RENDER_GID:-992}"]
+    ipc: host
+    volumes:
+      - /home/llm/.cache/huggingface:/root/.cache/huggingface
+    restart: unless-stopped
+
+  rerank:
+    image: vllm/vllm-openai-rocm@sha256:3cb773d23f063afa86291ef75773cdd486154ddea94c213300f4ed7cc42b7af1
+    command: ["nvidia/llama-nemotron-rerank-1b-v2", "--trust-remote-code", "--chat-template", "/templates/nemotron-rerank.jinja", "--host", "0.0.0.0", "--port", "8000", "--runner", "pooling", "--max-model-len", "4096", "--gpu-memory-utilization", "0.20"]
+    devices:
+      - /dev/kfd:/dev/kfd
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add: ["${RENDER_GID:-992}"]
+    ipc: host
+    volumes:
+      - /home/llm/.cache/huggingface:/root/.cache/huggingface
+      - ./config/nemotron-rerank.jinja:/templates/nemotron-rerank.jinja:ro
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    environment: &app_environment
+      DATABASE_URL: postgresql://papers:${POSTGRES_PASSWORD}@postgres:5432/papers
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      OPENSEARCH_URL: http://opensearch:9200
+      EMBED_URL: http://embed:8000
+      RERANK_URL: http://rerank:8000
+      OLLAMA_URL: http://ollama:11434
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      PAPER_DIR: /data/papers
+    volumes:
+      - paper_files:/data/papers
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      ollama-models: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    command: ["python", "worker.py"]
+    environment: *app_environment
+    volumes:
+      - paper_files:/data/papers
+      - docling_cache:/root/.cache/docling
+      - docling_hf_cache:/root/.cache/huggingface
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      ollama-models: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "18080:80"
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  ngrok:
+    image: ngrok/ngrok:3.39.12-alpine
+    command: ["http", "web:80"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?Set NGROK_AUTHTOKEN in .env}
+    depends_on:
+      web: {condition: service_healthy}
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  qdrant_data:
+  opensearch_data:
+  paper_files:
+  docling_cache:
+  docling_hf_cache:
+  paper_ollama_models:
+    name: paper_ollama_models

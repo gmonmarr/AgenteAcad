@@ -1,0 +1,540 @@
+{
+  "question_count": 15,
+  "results": [
+    {
+      "number": 1,
+      "question": "What is the main aim of this systematic review?",
+      "answer": "The main aim of this systematic review is to provide insights into current research trends and future directions for lightweight aerospace lattice structures.",
+      "citations": [
+        {
+          "evidence_id": "2b8921aa-47d6-4798-a3a7-09efd7ee9b97",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 1,
+          "kind": "text",
+          "section": "A B S T R A C T",
+          "quote": "By providing insights into current research trends and future directions, this review serves as a valuable resource for researchers and engineers involved in the design and development of lightweight aerospace lattice structures."
+        },
+        {
+          "evidence_id": "54fb2251-b78e-4304-afe2-0627d593512d",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 2,
+          "kind": "text",
+          "section": "2. Methodology",
+          "quote": "Subsequently, an inclusion-exclusion criterion was applied to filter the articles, resulting in 380 relevant publications related to lattice structures in AM for aerospace applications."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 3707,
+      "elapsed_ms": 3719,
+      "input_tokens": 1810,
+      "output_tokens": 250,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 2,
+      "question": "Which publication years did the literature search cover?",
+      "answer": "The literature search covered the years 2014 to 2023.",
+      "citations": [
+        {
+          "evidence_id": "55c2aa89-d8d9-4de6-8c68-5f4731ca8303",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 2,
+          "kind": "table",
+          "section": "3. Basic classification of lattice structures",
+          "quote": "| Publication period                                 | 2014 to 2023                                                                                                                                                                                            |"
+        },
+        {
+          "evidence_id": "54fb2251-b78e-4304-afe2-0627d593512d",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 2,
+          "kind": "text",
+          "section": "2. Methodology",
+          "quote": "Methodology The methodology adopted for this review paper involves the systematic search and extraction of data from key engineering databases, namely Web of Science, Scopus, EbscoHost, and ScienceDirect, focusing on the past 10 years from 2014 to 2023."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 3381,
+      "elapsed_ms": 3391,
+      "input_tokens": 2282,
+      "output_tokens": 180,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 3,
+      "question": "Which databases were searched for the review?",
+      "answer": "The databases searched were Web of Science, Scopus, EbscoHost, and ScienceDirect.",
+      "citations": [
+        {
+          "evidence_id": "54fb2251-b78e-4304-afe2-0627d593512d",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 2,
+          "kind": "text",
+          "section": "2. Methodology",
+          "quote": "Methodology The methodology adopted for this review paper involves the systematic search and extraction of data from key engineering databases, namely Web of Science, Scopus, EbscoHost, and ScienceDirect, focusing on the past 10 years from 2014 to 2023."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 4283,
+      "elapsed_ms": 4294,
+      "input_tokens": 1820,
+      "output_tokens": 324,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 4,
+      "question": "What are lattice structures, according to the paper?",
+      "answer": "Lattice structures are space\u2011filling unit cells that can be developed by a pattern of repeated shapes, with no gaps.",
+      "citations": [
+        {
+          "evidence_id": "2895e8c3-4db4-4091-a73e-8362ffa87a33",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 2,
+          "kind": "text",
+          "section": "3. Basic classification of lattice structures",
+          "quote": "Basic classification of lattice structures Lattice structures, named as space-filling unit cells that can be developed by a pattern of repeated shapes, with no gaps, have gained attention for their potential in weight reduction and high strength to weight ratio in engineering\u2026"
+        },
+        {
+          "evidence_id": "9421f441-e9e9-4a7b-a444-cb969260ec93",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 3,
+          "kind": "text",
+          "section": "3. Basic classification of lattice structures",
+          "quote": "Another category of lattice structures can be hybridized lattice structures, where the different type of unit cells are arranged for obtaining specific properties (as shown in Fig."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 3790,
+      "elapsed_ms": 3802,
+      "input_tokens": 2320,
+      "output_tokens": 234,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 5,
+      "question": "Why are lattice structures attractive for aerospace applications?",
+      "answer": "Lattice structures are attractive for aerospace applications because they provide weight reduction, performance enhancement, and design optimization.",
+      "citations": [
+        {
+          "evidence_id": "adaa846d-98c4-4a21-893f-0f979ff864c7",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 27,
+          "kind": "text",
+          "section": "7.3. Potential aerospace applications",
+          "quote": "Potential aerospace applications Lattice structures hold significant promise for various aerospace applications, offering a range of benefits including weight reduction, performance enhancement, and design optimization."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 4755,
+      "elapsed_ms": 4766,
+      "input_tokens": 1978,
+      "output_tokens": 392,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 6,
+      "question": "What additive manufacturing methods are discussed for aerospace lattice structures?",
+      "answer": "The additive manufacturing methods discussed for aerospace lattice structures include selective laser melting (SLM), wire and arc additive manufacturing (WAAM), stereolithography appearance (SLA), fused deposit melting (FDM), selective laser sintering (SLS), inkjet printing, mold hot pressing integration, water cutting interlocking assembly process, laser cutting, and thermoforming.",
+      "citations": [
+        {
+          "evidence_id": "fc9283ff-396c-4fdc-933b-3100cd819b4b",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 23,
+          "kind": "text",
+          "section": "7. Lattice structures in aerospace applications",
+          "quote": "Furthermore, the aviation and aerospace industries commonly utilize various additive manufacturing methods, including metal laser melting, selective laser melting, electron beam melting, binder jetting, and powder bed fusion."
+        },
+        {
+          "evidence_id": "b95db116-f479-4491-852e-1baeda0d3311",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 8,
+          "kind": "text",
+          "section": "5. Manufacturing and materials for lattice structure",
+          "quote": "\u2026(SLM) [187], wire and arc additive manufacturing (WAAM)-a direct energy deposition method [188], stereolithography appearance (SLA) [189], fused deposit melting (FDM) [190], selective laser sintering (SLS) [191], inkjet printing [189], mold hot pressing integration [192], water\u2026"
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 5318,
+      "elapsed_ms": 5329,
+      "input_tokens": 2059,
+      "output_tokens": 435,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 7,
+      "question": "How does topology optimization relate to lattice structure design?",
+      "answer": "Topology optimization is used to design lattice structures by optimizing material placement within a design area, often resulting in improved mechanical performance and weight reduction.",
+      "citations": [
+        {
+          "evidence_id": "1a564ca9-9eac-4958-8096-3abe63267431",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 19,
+          "kind": "text",
+          "section": "6.2.1. Solid isotropic material with penalization (SIMP)",
+          "quote": "lattice design method, enhancing mechanical performance of lightweight lattice structures, through selective replacement and topology optimization."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 8217,
+      "elapsed_ms": 8228,
+      "input_tokens": 4147,
+      "output_tokens": 618,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 8,
+      "question": "What is the SIMP approach described in the review?",
+      "answer": "The SIMP approach is a Solid Isotropic Material with Penalization (SIMP) or power law approach, where \u03c1 = 1 signifies solid and \u03c1 = 0 indicates empty, representing material allocation in a design space using a scalar field.",
+      "citations": [
+        {
+          "evidence_id": "49d5c040-e904-45f0-8f60-1fd50430716e",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 19,
+          "kind": "text",
+          "section": "6.2.1. Solid isotropic material with penalization (SIMP)",
+          "quote": "[313,314] represents the material allocation in a design space using a scalar field, where \u03c1 = 1 signifies solid and Fig."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 4523,
+      "elapsed_ms": 4533,
+      "input_tokens": 2124,
+      "output_tokens": 336,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 9,
+      "question": "Which lattice unit cell geometries does the review discuss?",
+      "answer": "The review discusses simple cubic, BCC, FCC, octagonal truss, hexagonal/trivial planar unit cells, triply periodic minimal surface (TPMS) cells, auxetic honeycomb structures (tetrahedrons, triangular prisms, square prisms, hexagonal prisms), and periodic/pseudo\u2011periodic lattice structures.",
+      "citations": [
+        {
+          "evidence_id": "9421f441-e9e9-4a7b-a444-cb969260ec93",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 3,
+          "kind": "text",
+          "section": "3. Basic classification of lattice structures",
+          "quote": "Another category of lattice structures can be hybridized lattice structures, where the different type of unit cells are arranged for obtaining specific properties (as shown in Fig."
+        },
+        {
+          "evidence_id": "adf698d1-5528-44db-b584-4d6d783814b8",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 3,
+          "kind": "text",
+          "section": "3. Basic classification of lattice structures",
+          "quote": "These unit cells feature both solid and hollow truss variations with diverse cell shapes, including simple cubic, BCC, FCC, and octagonal trusses, among others (Fig."
+        },
+        {
+          "evidence_id": "19b78f0b-f72a-4c18-9f62-55559c70ffd6",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 2,
+          "kind": "text",
+          "section": "3. Basic classification of lattice structures",
+          "quote": "Based on repeated unit cell shape in a 2D plane these can be classified as tetrahedrons, triangular prisms, square prisms, hexagonal prisms, and more [35,46]."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 6240,
+      "elapsed_ms": 6252,
+      "input_tokens": 2253,
+      "output_tokens": 543,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 10,
+      "question": "What materials are discussed for aerospace lattice structures?",
+      "answer": "The materials discussed for aerospace lattice structures include Ti\u20116Al\u20114V, AlSi12Mg, stainless steel, nickel\u2011based alloys, and cobalt\u2011chrome alloys.",
+      "citations": [
+        {
+          "evidence_id": "525d4c01-7c7d-48e2-90ae-c52e687cccab",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 17,
+          "kind": "table",
+          "section": "Table 4 (continued )",
+          "quote": "| Ti-6Al-4V                    | Selective Laser Melting        | BBC, Diamond, Tetrakaidecahedron, BBC-Z Strut, FCC, FCC-Z strut, Face and BCC-Z Strut, TPMS                                                           | Turbine blades, Airbus A350 XWB cabin bracket connector\u2026"
+        },
+        {
+          "evidence_id": "fc9283ff-396c-4fdc-933b-3100cd819b4b",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 23,
+          "kind": "text",
+          "section": "7. Lattice structures in aerospace applications",
+          "quote": "These methods employ materials such as titanium alloys, stainless steel, aluminum alloys, nickel-based alloys, and cobalt chrome alloys."
+        },
+        {
+          "evidence_id": "4536d040-743e-41d2-9649-f32a1ceb581a",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 27,
+          "kind": "text",
+          "section": "8. Summary and future recommendations",
+          "quote": "In addition, this review summarizes the commonly used manufacturing processes and materials for aerospace lattice structure with a discussion of capabilities, limitations of these technologies and chal"
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 4906,
+      "elapsed_ms": 4917,
+      "input_tokens": 2084,
+      "output_tokens": 387,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 11,
+      "question": "What manufacturing limitations remain for these structures?",
+      "answer": "Manufacturing limitations remain, including a minimum feature size limited by powder particle size, laser spot diameter, laser power, and scanning speed, and the inability to remove unused powder, which restricts feature size; closed cell lattices are difficult due to powder entrapping; manufacturing uncertainties such as geometric imperfections, material variations, and defects cause deviations; deformation behavior is highly sensitive to geometric factors.",
+      "citations": [
+        {
+          "evidence_id": "90a87ed5-2c27-4fe6-acac-de1199043011",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 13,
+          "kind": "text",
+          "section": "5.1.1. Challenges in lattice manufacturing",
+          "quote": "For example, in lattice manufacturing processes like Selective Laser Sintering (SLS) and Selective Laser Melting (SLM), the minimum feature size is directly controlled by the powder particle size, laser spot diameter, laser power, and scanning speed."
+        },
+        {
+          "evidence_id": "b512dc10-fdf6-47e1-9c17-62d6e81d269c",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 12,
+          "kind": "text",
+          "section": "5. Manufacturing and materials for lattice structure",
+          "quote": "Table 2 (continued ) advantages, they also present notable limitations in manufacturing of lattice structures."
+        },
+        {
+          "evidence_id": "7e962f2b-dfd8-4a09-a923-636efd50bf31",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 27,
+          "kind": "text",
+          "section": "7.2. Recent trends in AM of aerospace lattice structures",
+          "quote": "Nonetheless, EBM has limitations, including restrictions on internal complexity and small features because the constant preheating of each layer partially sinters the powder, making it difficult to remove later."
+        },
+        {
+          "evidence_id": "153f3e23-5dda-47c8-a97c-d6dd215ba997",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 21,
+          "kind": "text",
+          "section": "6.4. Perspectives: challenges in design optimization for lattice structures",
+          "quote": "Geometric imperfections, material variations, and defects arising during the manufacturing process can result in significant deviations between the as-fabricated parts and their initial design models."
+        },
+        {
+          "evidence_id": "4536d040-743e-41d2-9649-f32a1ceb581a",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 27,
+          "kind": "text",
+          "section": "8. Summary and future recommendations",
+          "quote": "The factors affecting the mechanical properties of lattice structures are identified, such as relative density, lattice unit cell parameters, volume fraction."
+        },
+        {
+          "evidence_id": "94ca2bc7-718d-4a1e-a477-7ab257fdf8ba",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 13,
+          "kind": "table",
+          "section": "5. Manufacturing and materials for lattice structure",
+          "quote": "Table 3 Summary of conventional manufacturing methods used for lattice structure manufacturing."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 187722,
+      "elapsed_ms": 187733,
+      "input_tokens": 1979,
+      "output_tokens": 690,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 12,
+      "question": "What testing or validation challenges does the paper identify?",
+      "answer": "The paper identifies several testing and validation challenges, including the lack of standardized certification approaches for AM lattice components, the need for comprehensive property databases, the time\u2011consuming and costly nature of physical testing and prototyping, the difficulty of validating optimized designs due to computational complexity, the need for advanced non\u2011destructive testing methods such as X\u2011ray CT, and the difficulty of interpreting trade\u2011offs and ensuring structural integrity under dynamic loads.",
+      "citations": [
+        {
+          "evidence_id": "ab96acdc-0eef-4f9e-95eb-042482dfa5d4",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 18,
+          "kind": "text",
+          "section": "Table 4 (continued )",
+          "quote": "Furthermore, validating optimized designs through physical testing or prototyping can be time-consuming and costly."
+        },
+        {
+          "evidence_id": "b9d1c386-f2ce-4973-8c56-99e2a8fe6777",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 25,
+          "kind": "text",
+          "section": "7.1.3. Challenges of certification & standards",
+          "quote": "Challenges of certification & standards A major challenge in the aerospace industry is the lack of standardized technological and certification approaches for lattice produced via additive manufacturing, which stems from the rapid advancements in AM technologies over the past\u2026"
+        },
+        {
+          "evidence_id": "2ff115d2-9910-491e-9c45-e0181ed0fff6",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 8,
+          "kind": "text",
+          "section": "4.5. Perspectives: factor affecting properties",
+          "quote": "Overall, while lattice structures offer significant advancements for aerospace applications, ongoing research and development are necessary to overcome manufacturing and testing challenges, optimize design parameters, and fully leverage their benefits."
+        },
+        {
+          "evidence_id": "9a1203d2-332a-47aa-8a17-685838f25077",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 28,
+          "kind": "text",
+          "section": "8. Summary and future recommendations",
+          "quote": "Ensuring the structural integrity of lattice structures under various loading conditions, especially dynamic loads, is crucial for aerospace structures."
+        },
+        {
+          "evidence_id": "d8694321-a0ef-450b-a7f6-10a953896463",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 26,
+          "kind": "text",
+          "section": "7.1.7. Challenges of inspection",
+          "quote": "Challenges of inspection Given the various challenges inherent in additive manufacturing, non-destructive testing (NDT) is essential for all critical aerospace components."
+        },
+        {
+          "evidence_id": "01ed9774-4caf-49ef-8293-fef2832d22c1",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 26,
+          "kind": "text",
+          "section": "7.1.7. Challenges of inspection",
+          "quote": "To address these limitations, many in-process monitoring tools need to be developed to identify flaws during the manufacturing process rather than post-production."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 5636,
+      "elapsed_ms": 5648,
+      "input_tokens": 1863,
+      "output_tokens": 487,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 13,
+      "question": "What future research directions does the review propose?",
+      "answer": "The review proposes future research directions that include exploring uniform and non\u2011uniform (gradient) lattice structures, developing truss and sheet\u2011based unit cell designs, exploring a variety of unit cell topologies and arrangements, innovating new non\u2011destructive testing methods, developing in\u2011process monitoring tools using artificial intelligence, integrating lattice structures into aerospace lightweight applications, and designing individualized lattice structures tailored to specific design requirements while maintaining stiffness constraints.",
+      "citations": [
+        {
+          "evidence_id": "7e6aefcc-c5f8-48c4-9143-f42f383e6b12",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 27,
+          "kind": "text",
+          "section": "8. Summary and future recommendations",
+          "quote": "By exploring a variety of unit cell topologies and arrangements, researchers are enhancing the performance of lattice structures in aerospace applications, such as aircraft brackets, wings, and engines manufactured through AM processes."
+        },
+        {
+          "evidence_id": "bc7d0c1c-524c-48d5-93d9-41a1c9be1534",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 28,
+          "kind": "text",
+          "section": "8. Summary and future recommendations",
+          "quote": "Considering the high stiffness-to-weight ratio of lattice structures, future research on integration of these lattice in aerospace lightweight structural applications is required."
+        },
+        {
+          "evidence_id": "a06fbe18-8a73-4a5c-bf84-ecad92be003d",
+          "paper_id": "3c2e8f67-e786-425a-a970-9af54504628c",
+          "paper_title": "A systematic review of design for additive manufacturing of aerospace lattice structures: Current trends and future directions",
+          "page_no": 25,
+          "kind": "text",
+          "section": "7.1.1. Lattice structure modelling and selection",
+          "quote": "Future research should aim to design individualized lattice structures tailored to specific design requirements while maintaining stiffness constraints."
+        }
+      ],
+      "insufficient_evidence": false,
+      "latency_ms": 6140,
+      "elapsed_ms": 6151,
+      "input_tokens": 1842,
+      "output_tokens": 573,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 14,
+      "question": "Does the paper report the 2026 price of a commercial Boeing 787 aircraft?",
+      "answer": "The paper does not report the 2026 price of a commercial Boeing 787 aircraft.",
+      "citations": [],
+      "insufficient_evidence": true,
+      "latency_ms": 3557,
+      "elapsed_ms": 3567,
+      "input_tokens": 1664,
+      "output_tokens": 233,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    },
+    {
+      "number": 15,
+      "question": "Does the paper give the current temperature in Monterrey, Mexico?",
+      "answer": "The paper does not provide the current temperature in Monterrey, Mexico.",
+      "citations": [],
+      "insufficient_evidence": true,
+      "latency_ms": 3171,
+      "elapsed_ms": 3182,
+      "input_tokens": 1270,
+      "output_tokens": 199,
+      "cache_type": "none",
+      "has_citation_or_refusal": true,
+      "human_correctness_review": "pending",
+      "human_citation_review": "pending"
+    }
+  ]
+}

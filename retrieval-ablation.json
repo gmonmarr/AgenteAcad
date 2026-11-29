@@ -1,0 +1,156 @@
+{
+  "labeled_questions": 13,
+  "total_cited_passages": 33,
+  "cited_passages_found_at_8": {
+    "vector": 25,
+    "lexical": 18,
+    "hybrid_rrf": 24,
+    "hybrid_rrf_vector_2x": 26,
+    "hybrid_reranked": 33
+  },
+  "results": [
+    {
+      "question": "What is the main aim of this systematic review?",
+      "relevant_citation_count": 2,
+      "found_at_8": {
+        "vector": 2,
+        "lexical": 1,
+        "hybrid_rrf": 1,
+        "hybrid_rrf_vector_2x": 2,
+        "hybrid_reranked": 2
+      }
+    },
+    {
+      "question": "Which publication years did the literature search cover?",
+      "relevant_citation_count": 2,
+      "found_at_8": {
+        "vector": 2,
+        "lexical": 2,
+        "hybrid_rrf": 2,
+        "hybrid_rrf_vector_2x": 2,
+        "hybrid_reranked": 2
+      }
+    },
+    {
+      "question": "Which databases were searched for the review?",
+      "relevant_citation_count": 1,
+      "found_at_8": {
+        "vector": 1,
+        "lexical": 1,
+        "hybrid_rrf": 1,
+        "hybrid_rrf_vector_2x": 1,
+        "hybrid_reranked": 1
+      }
+    },
+    {
+      "question": "What are lattice structures, according to the paper?",
+      "relevant_citation_count": 2,
+      "found_at_8": {
+        "vector": 2,
+        "lexical": 1,
+        "hybrid_rrf": 1,
+        "hybrid_rrf_vector_2x": 2,
+        "hybrid_reranked": 2
+      }
+    },
+    {
+      "question": "Why are lattice structures attractive for aerospace applications?",
+      "relevant_citation_count": 1,
+      "found_at_8": {
+        "vector": 1,
+        "lexical": 1,
+        "hybrid_rrf": 1,
+        "hybrid_rrf_vector_2x": 1,
+        "hybrid_reranked": 1
+      }
+    },
+    {
+      "question": "What additive manufacturing methods are discussed for aerospace lattice structures?",
+      "relevant_citation_count": 2,
+      "found_at_8": {
+        "vector": 1,
+        "lexical": 1,
+        "hybrid_rrf": 1,
+        "hybrid_rrf_vector_2x": 1,
+        "hybrid_reranked": 2
+      }
+    },
+    {
+      "question": "How does topology optimization relate to lattice structure design?",
+      "relevant_citation_count": 1,
+      "found_at_8": {
+        "vector": 1,
+        "lexical": 1,
+        "hybrid_rrf": 1,
+        "hybrid_rrf_vector_2x": 1,
+        "hybrid_reranked": 1
+      }
+    },
+    {
+      "question": "What is the SIMP approach described in the review?",
+      "relevant_citation_count": 1,
+      "found_at_8": {
+        "vector": 1,
+        "lexical": 1,
+        "hybrid_rrf": 1,
+        "hybrid_rrf_vector_2x": 1,
+        "hybrid_reranked": 1
+      }
+    },
+    {
+      "question": "Which lattice unit cell geometries does the review discuss?",
+      "relevant_citation_count": 3,
+      "found_at_8": {
+        "vector": 3,
+        "lexical": 1,
+        "hybrid_rrf": 2,
+        "hybrid_rrf_vector_2x": 3,
+        "hybrid_reranked": 3
+      }
+    },
+    {
+      "question": "What materials are discussed for aerospace lattice structures?",
+      "relevant_citation_count": 3,
+      "found_at_8": {
+        "vector": 2,
+        "lexical": 1,
+        "hybrid_rrf": 2,
+        "hybrid_rrf_vector_2x": 2,
+        "hybrid_reranked": 3
+      }
+    },
+    {
+      "question": "What manufacturing limitations remain for these structures?",
+      "relevant_citation_count": 6,
+      "found_at_8": {
+        "vector": 4,
+        "lexical": 3,
+        "hybrid_rrf": 5,
+        "hybrid_rrf_vector_2x": 4,
+        "hybrid_reranked": 6
+      }
+    },
+    {
+      "question": "What testing or validation challenges does the paper identify?",
+      "relevant_citation_count": 6,
+      "found_at_8": {
+        "vector": 4,
+        "lexical": 2,
+        "hybrid_rrf": 4,
+        "hybrid_rrf_vector_2x": 4,
+        "hybrid_reranked": 6
+      }
+    },
+    {
+      "question": "What future research directions does the review propose?",
+      "relevant_citation_count": 3,
+      "found_at_8": {
+        "vector": 1,
+        "lexical": 2,
+        "hybrid_rrf": 2,
+        "hybrid_rrf_vector_2x": 2,
+        "hybrid_reranked": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "question": "Which databases were searched for the review?",
+  "first": {
+    "cache_type": "none",
+    "latency_ms": 5674
+  },
+  "second": {
+    "cache_type": "exact",
+    "latency_ms": 4
+  }
+}
