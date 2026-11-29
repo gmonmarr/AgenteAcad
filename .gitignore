@@ -1,4 +1,5 @@
 .env
+.cache-warmup-credentials.json
 *.sql
 __pycache__/
 *.pyc

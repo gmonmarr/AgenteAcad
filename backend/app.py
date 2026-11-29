@@ -638,6 +638,11 @@ def ask(request: AskRequest, user=Depends(user_from_token)):
     input_tokens = output_tokens = 0
     if cached:
         answer_data = cached
+        if cache_type == "semantic" and vector is not None:
+            try:
+                save_cache(namespace, user["id"], cache_question, vector, answer_data)
+            except redis.RedisError:
+                pass
     elif not paper_ids:
         answer_data = {"answer": "No papers are currently active.", "citations": [], "insufficient_evidence": True}
     else:

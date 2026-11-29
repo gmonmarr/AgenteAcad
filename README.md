@@ -144,6 +144,17 @@ docker compose down
 
 `docker compose down` keeps named volumes. **Do not run `docker compose down -v` unless intentionally deleting application data and indexes.** Back up the PostgreSQL database, paper file volume, Qdrant storage, and OpenSearch data before upgrades. A PostgreSQL logical dump can be made with `docker compose exec -T postgres pg_dump -U papers papers > papers.sql` from the host directory; save the resulting file in protected storage.
 
+### Manual cache warmup
+
+From `/home/llm/paper-analysis-stack`, run these only when you want to populate the cache:
+
+```bash
+python3 generate_question_variations.py
+python3 warm_cache.py --start 101
+```
+
+The first script calls `nemotron-3-nano:4b` inside the Ollama Compose container to make two small rephrasings of each of the 100 paper questions. It appends the rephrased questions to `cache-warmup-variations.txt` in `original-number<TAB>question` format. Rerunning it resumes incomplete originals; `--start`, `--limit`, and `--variants-per-question` limit the work. Review the TXT for changes in meaning before warming. The second script reads both the original questions and that TXT and sends only the variations when started at 101. Run `python3 warm_cache.py` to send both sets, or `python3 warm_cache.py --dry-run` to preview the queue. A semantic cache hit also stores an exact Redis entry for the new wording. The warmer uses the private `.cache-warmup-credentials.json` account, creates a fresh conversation per question, and warms only that account's cache for the currently active papers. These scripts are not part of Compose startup.
+
 ## Rubric evaluation
 
 Run `docker compose exec -T api python evaluate.py > evaluation-results.json` on the deployment host. It asks 15 questions, records answers/citations/latency/tokens, and deletes its test conversations and cache entries afterward. Review factual correctness and whether every citation supports the claim; the script labels those judgments `pending` rather than inventing scores. It includes two questions that the article should refuse. The saved `evaluation-results.json` contains a run with 15/15 API responses and citations or appropriate refusals; it is a functional check, not a human correctness score.

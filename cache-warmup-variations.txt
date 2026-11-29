@@ -1,0 +1,200 @@
+1	What is this systematic review's main objective?
+1	What is the primary goal of this systematic review?
+2	What reason do the authors have for focusing on lightweight aerospace lattice structures?
+2	What is the reason the authors focus on lightweight aerospace lattice structures?
+3	What years were included in the literature search?
+3	Does the literature search cover what years?
+4	Which engineering databases were systematically searched?
+4	Which four engineering databases are searched systematically?
+5	When conduct the database search?
+5	When did the database search take place?
+6	How many research articles were identified once duplicates were removed?
+6	How many research articles remained after duplicates were eliminated?
+7	After including and excluding studies during the screening process, how many publications remained?
+7	How many publications were kept after the inclusion and exclusion screening?
+8	Which search concepts were combined in the review's keyword query?
+8	How were the search concepts combined in the review's keyword query?
+9	What are the inclusion criteria used by the authors for the retrieved literature?
+9	Which inclusion criteria did the authors apply when selecting the retrieved literature?
+10	Which lattice-structure research topic did the authors specifically exclude from their trend analysis?
+10	Which lattice structure did the authors purposefully leave out of their trend analysis?
+11	In the paper, how does the lattice structure get defined?
+11	According to the paper, how is a lattice structure defined?
+12	In the paper, how are lattice structures differentiated from foams and honeycombs?
+12	According to the paper, how does it distinguish lattice structures from foams and honeycombs?
+13	What property causes auxetic honeycombs to exhibit a negative Poisson's ratio?
+13	What characteristic leads auxetic honeycombs to have a negative Poisson's ratio?
+14	How does a periodic lattice structure differ from a pseudo-periodic one?
+14	What distinguishes a periodic lattice structure from a pseudo-periodic structure?
+15	How does the cell-size gradient differ from the strut-thickness gradient?
+15	What is the difference between a cell-size gradient and a strut-thickness gradient?
+16	Why does a lattice structure conform to a component's boundary?
+16	How does a lattice structure conform to a component's boundary?
+17	Why does a stochastic lattice differ from a random foam?
+17	In what way does a stochastic lattice differ from a random foam?
+18	What defines a hybrid lattice structure?
+18	What is the name of this hybrid lattice structure?
+19	How differ strut-based unit cells from surface-based unit cells?
+19	How do strut- and surface-based unit cells differ?
+20	What unit‑cell geometries does this paper use as examples of strut‑based lattices?
+20	Which unit‑cell geometries are presented as examples of strut‑based lattices in this paper?
+21	How do flat sheet- based lattices differ from triply periodic minimal surface lattices?
+21	How do flat sheet‑based lattices differ from triply periodic minimal surface lattices?
+22	What does zero mean curvature mean for the surfaces of TPMS unit cells within this review?
+22	What does the zero mean curvature mean for the surfaces of TPMS unit cells in this review?
+23	How do sheet TPMS and skeletal TPMS differ?
+23	What distinguishes sheet TPMS from skeletal TPMS?
+24	What TPMS unit cell is shown as a common example in Figure 5?
+24	Can you identify the common examples of TPMS unit cells in Figure 5?
+25	Why do node-free TPMS architectures minimize stress concentrations?
+25	Why is a node-free TPMS architecture able to reduce stress concentrations?
+26	How is relative density defined for the lattice structure?
+26	In what way is relative density defined for a lattice structure?
+27	How do stretch-dominated and bending-dominated lattices differ in load carrying?
+27	In what way do stretch-dominated and bending-dominated lattices carry loads differently?
+28	How does the Maxwell stability criterion classify stretch-dominated lattices?
+28	How does the Maxwell stability criterion classify bending-dominated lattices?
+29	How does the paper characterize the stiffness and failure trade-off for stretch-dominated lattices?
+29	What stiffness and failure trade-off are described for stretch-dominated lattices in the paper?
+30	How does increasing the relative density typically impact strength, stiffness, and weight?
+30	What is the effect of increasing relative density on strength, stiffness, and weight?
+31	Why do graded-density lattices outperform uniform-density lattices?
+31	Why outperformed graded-density lattices uniform-density lattices more?
+32	How does varying strut orientation affect lattice mechanical properties?
+32	What impact does strut orientation have on the mechanical properties of the lattice?
+33	What impact can altering strut length have on lattice stiffness?
+33	How does strut length affect lattice stiffness?
+34	What is the volume fraction in lattice structures?
+34	In lattice structures, what is the volume fraction defined as?
+35	How does the paper differentiate volume fraction from relative density?
+35	In what way does the paper tell the difference between volume fraction and relative density?
+36	How does the increased volume fraction affect compressive strength and stiffness?
+36	In what way does the rising volume fraction influence compressive strength and stiffness?
+37	Which standards does the paper cite for the compression testing of additively manufactured lattices?
+37	Which standards does the paper cite for compressing additively manufactured lattices in compression testing?
+38	Why does a compression-test specimen need to be at least ten unit cells wide?
+38	What is the minimum width of ten unit cells required for a compression-test specimen?
+39	What are the three stages of the lattice compression stress–strain curve shown in Figure 9?
+39	How many stages must the typical lattice compression stress–strain curve in Figure 9 be divided into, and what are they?
+40	Why does the plateau stage occur during lattice compression?
+40	Why does the plateau stage occur due to lattice compression mechanisms?
+41	How does the fatigue strength vary as relative density decreases?
+41	What effect does a decrease in relative density have on fatigue strength?
+42	What are the three stages of the compression-compression fatigue curve (Figure 9)?
+42	What are the three stages of the compression‑compression fatigue curve shown in Figure 9?
+43	Why are local defects and geometric inaccuracies a challenge in fatigue testing?
+43	Why are local defects and geometric inaccuracies complicating fatigue testing?
+44	What practical problem occurs when flexural tests use concentrated loads on lattices?
+44	What practical problem arises when applying concentrated loads to lattices in flexural tests?
+45	How can hot isostatic pressing influence the ductility of additively manufactured lattices?
+45	Can hot isostatic pressing impact the ductility of additively manufactured lattices?
+46	What conventional methods for manufacturing lattice structures are surveyed?
+46	What conventional methods for manufacturing lattice structures does the survey cover?
+47	How many additive manufacturing techniques for lattice structures are listed in the review?
+47	The review includes how many additive manufacturing techniques for lattice structures?
+48	How can a CAD model be transformed into a printed lattice component?
+48	What process converts a CAD model into a printed lattice component?
+49	What are the primary constraints of traditional lattice manufacturing methods?
+49	What limitations do conventional lattice manufacturing techniques suffer from?
+50	Why does the example in the paper require investment casting to use highly fluid nonferrous alloys?
+50	Why are highly fluid nonferrous alloys necessary for investment casting in the example mentioned?
+51	Which material constraint limits stretching net folding methods?
+51	What constraint on material limits stretching net folding methods?
+52	What process parameters limit the minimum feature size in SLS?
+52	Which process parameters restrict the minimum feature size in SLM?
+53	Why can unused powder be hard to remove from the closed‑cell lattices?
+53	Why is it problematic to extract unused powder from closed‑cell lattices?
+54	What cause complex lattice geometries to make support removal difficult?
+54	Why is support removal difficult due to the complexity of lattice geometries?
+55	How does FDM and SLS give support during lattice fabrication?
+55	What support do FDM and SLS provide during lattice fabrication?
+56	What metal alloy families are typically used for aerospace lattice structures?
+56	Which metal alloy families are commonly used by these authors for aerospace lattice structures?
+57	Why have polymer matrix composites been explored for lattice components?
+57	Why are polymer matrix composites used for lattice components?
+58	Why do rough as-built metal surfaces initiate fatigue cracks?
+58	Can rough as-built metal surfaces initiate fatigue cracks?
+59	What causes the differences between the designed and as-built lattice geometry?
+59	Which sources result in differences between the designed and as-built lattice geometry?
+60	What benefits and drawbacks to manufacturing does additive manufacturing offer relative to conventional methods?
+60	How does additive manufacturing compare to conventional methods in terms of manufacturing benefits and drawbacks?
+61	How does design for additive manufacturing affect lattice optimization?
+61	How does design for additive manufacturing add to lattice optimization?
+62	How do size and shape optimization differ from topology optimization?
+62	In what way is size and shape optimization different from topology optimization?
+63	What are the three topology-optimization approaches discussed in the review on lattice design?
+63	Which three topology-optimization approaches does the review cover for the lattice design?
+64	In the SIMP method, what do density values of zero and one indicate?
+64	What do the density values of zero and one represent in the SIMP method?
+65	Why does SIMP permit intermediate material densities during optimization?
+65	Why is the intermediate material density allowed in SIMP's optimization process?
+66	In which way does the homogenization model the lattice structure at the microscale?
+66	How can a homogenization model the lattice structure at the microscale?
+67	What aspect of lattice design does the ground-truss approach optimize?
+67	What is the objective optimized in a lattice design using the ground-truss approach?
+68	What assumptions limit homogenization for non-periodic additively manufactured lattices?
+68	What are the assumptions that limit homogenization for non‑periodic additively manufactured lattices?
+69	Why do high‑resolution lattice structures employ multiscale topology optimization?
+69	What is the reason high‑resolution lattice structures adopt multiscale topology optimization?
+70	Why does fine geometric resolution in optimization incur a computational compromise?
+70	What computational cost does finer geometric resolution in optimization entail?
+71	Why should the scale-separation assumptions be validated using full-scale analyses?
+71	What is the reason for confirming scale-separation assumptions with full-scale analyses?
+72	What manufacturing constraints must topology optimization consider before lattice printing?
+72	Before printing a lattice, which manufacturing constraints should topology optimization account for?
+73	How many separate parts were combined into the Airbus A350 XWB cable mount example?
+73	How many separate parts were merged into the Airbus A350 XWB cable mount example?
+74	What weight reduction was achieved by the Airbus A350 XWB cable mount?
+74	How much weight reduction did the Airbus A350 XWB cable mount achieve?
+75	How much weight reduction does the optimized jet-engine bracket report?
+75	What weight reduction is given for the optimized jet-engine bracket?
+76	How did the antenna bracket mass for the RUAG satellite change after optimization?
+76	What was the change in the mass of the RUAG satellite antenna bracket after optimization?
+77	How much mass reduction was reported for the airplane bearing bracket using a multiscale method?
+77	What mass reduction did the authors report for the airplane bearing bracket with the multiscale method?
+78	What commercial software tools for lattice generation and optimization are listed in Table 6?
+78	What commercial software tools for lattice generation and optimization are summarized in Table 6?
+79	How much weight reduction was achieved for the 316L stainless-steel helicopter component?
+79	What reduction in weight was reported for the 316L stainless-steel helicopter component?
+80	By how much was Aerojet Rocketdyne's lattice- based RCS quad thruster lighter and less expensive?
+80	How much lighter and less expensive was Aerojet Rocketdyne's lattice- based RCS quad thruster compared to what?
+81	How much volume and part-count reduction was reported for the nTop aerospace heat exchanger?
+81	What volume and part-count reductions were recorded for the nTop aerospace heat exchanger?
+82	How did the conformal lattice alter the material waste in Cobra Aero's UAV engine cylinder?
+82	How did Cobra Aero's UAV engine cylinder's material waste change due to the conformal lattice?
+83	How did octet, cubic, and octahedral lattices compare in the passenger‑aircraft bracket study?
+83	In the passenger‑aircraft bracket study, how did octet, cubic, and octahedral lattices compare?
+84	What sound absorption and bending stiffness changes were reported for the acoustic sandwich core?
+84	What sound-absorption changes were reported for the acoustic sandwich core?
+85	What weight saving was reported for the lattice-filled aircraft rib‑stringer?
+85	How much weight saving was reported for the lattice‑filled aircraft rib‑stringer?
+86	What weight and torsional performance changes were reported for the non-uniform-density morphing wing?
+86	A non-uniform-density morphing wing: What weight and torsional-performance changes were reported?
+87	What was optimized in the NASA EXCITE bracket as shown in Figure 17?
+87	What was optimized in the NASA EXCITE bracket in Figure 17?
+88	What gyroid-infill wall thickness was used for the CubeSat structural bus according to Figure 17?
+88	In Figure 17, what was the gyroid-infill wall thickness used for the CubeSat structural bus?
+89	How did the CubeSat's structural bus compare to the similar aluminum-alloy design in weight and stiffness?
+89	How did the CubeSat structural bus differ from a similar aluminum-alloy design in terms of weight and stiffness?
+90	How could lattice structures benefit satellite platforms and launcher payload fairings?
+90	In what ways could lattice structures benefit satellite platforms and launcher payload fairings?
+91	What are the aircraft and spacecraft components that are proposed as potential lattice applications?
+91	What aircraft and spacecraft components are proposed as potential lattice applications?
+92	Why is certification of the additively manufactured aerospace lattices by Dr. M. Schmidt difficult?
+92	What makes the certification of those specific aerospace lattice components by Dr. M. Schmidt challenging?
+93	How do porosity, residual stress, and surface roughness impact structural integrity?
+93	To what extent do porosity, residual stress, and surface roughness affect structural integrity?
+94	Which non-destructive testing methods are used for critical aerospace components?
+94	Which non-destructive testing methods are discussed for the critical aerospace components?
+95	What flaws can X-ray computed tomography (X-ct) detect in a lattice component?
+95	What defects can X-ray computed tomography identify within a lattice component?
+96	What limitations does X-ray CT have for large or thick-walled parts?
+96	What are the limitations of X-ray CT for large or thick-walled parts?
+97	How does electron beam melting reduce support needs while making powder removal harder?
+97	Why is powder removal harder due to the use of electron beam melting to reduce support needs?
+98	What support‑free overhang capability does recent laser powder‑bed‑fusion systems attribute?
+98	What support‑free overhang capability do recent laser powder‑bed‑fusion systems attribute?
+99	How are newer software tools integrating topography optimization, latticing, and build preparation?
+99	How do newer software tools incorporate topology optimization, latticing, and build preparation?
+100	What future research directions do the authors recommend for aerospace lattice structures?
+100	What future research directions do the authors suggest for aerospace lattice structures?
