@@ -1,6 +1,6 @@
 # Paper Analysis Stack
 
-This project is an admin-managed academic paper analysis app. Admins upload PDFs and decide which ready papers are queryable. Users ask questions, receive page/section-linked citations, and rate answers. The protected `/admin` dashboard shows questions, answers, average latency, input/output tokens, cache type, and feedback.
+This project is an admin-managed academic paper analysis app. Admins upload PDFs and decide which ready papers are queryable. Users ask questions, receive page/section-linked citations, and rate answers. The protected `/admin` dashboard shows questions and answers, PostgreSQL metrics and graphs, model status and usage, cache type, and feedback.
 
 ## Assignment paper and Q1 evidence
 
@@ -8,25 +8,54 @@ The selected paper is **Khan and Riccio (2024), “A systematic review of design
 
 ## Architecture
 
+### Question answering
+
+```mermaid
+flowchart TD
+  User[User on React] --> Web[web: nginx and React]
+  Ngrok[ngrok public URL] --> Web
+  Web --> API[api: FastAPI and Pydantic AI]
+  API -->|Auth, active papers, last two Q and A turns| PG[(postgres)]
+  API -->|Exact answer lookup| Cache[(redis answer cache)]
+  Cache -->|Exact hit| Cached[Return validated cached answer]
+  Cache -->|Exact miss| Embed[embed: vLLM Nemotron 3 Embed]
+  Embed -->|Query vector for semantic lookup| Cache
+  Cache -->|Semantic hit| Cached
+  Cache -->|Semantic miss| Search[opensearch: k-NN plus lexical search]
+  Search -->|Vector and lexical hits| Fuse[api: reciprocal-rank fusion]
+  Fuse --> Rank[rerank: vLLM Llama Nemotron]
+  Rank -->|Top chunk IDs| Evidence[api loads evidence from postgres]
+  PG --> Evidence
+  Evidence --> Answer[ollama: Nemotron 3 Nano via Pydantic AI]
+  Answer --> Validate[api validates citation IDs and quotes]
+  Validate -->|Eligible answer| Cache
+  Validate -->|Q and A, latency, tokens, model usage| PG
+  Validate --> Web
+  Cached -->|Q and A plus cache-hit metrics| PG
+  Cached --> Web
+```
+
+### Admin paper ingestion
+
 ```mermaid
 flowchart LR
-  Browser[React browser] --> Web[nginx web]
-  Public[ngrok public URL] --> Web
-  Web --> API[FastAPI and Pydantic AI]
-  API --> PG[(PostgreSQL)]
-  API --> Redis[(Redis cache)]
-  API --> OS[(OpenSearch text and k-NN)]
-  API --> VLLM[vLLM Embed and Rerank]
-  API --> Ollama[Ollama Nemotron Nano]
-  Admin[Admin PDF upload] --> API
-  API --> RedisQueue[Redis ingestion queue]
-  RedisQueue --> Worker[Docling worker]
-  Worker --> OS
-  Worker --> Qdrant[(Qdrant secondary vectors)]
-  Worker --> VLLM
-  Worker --> Vision[Ollama Qwen VL]
-  Worker --> PG
+  Admin[Admin on React] --> Web[web: nginx and React]
+  Web --> API[api: FastAPI]
+  API -->|PDF| Files[(paper file volume)]
+  API -->|Ingestion job| Queue[(redis queue)]
+  Queue --> Worker[worker: Docling layout, Tesseract OCR, tables and chunks]
+  Files --> Worker
+  Worker -->|Figure images| Ollama[ollama: Qwen2.5-VL and Nemotron Nano]
+  Ollama -->|Qwen figure descriptions| Worker
+  Worker -->|Text, table, and figure-description chunks| Embed[embed: vLLM Nemotron 3 Embed]
+  Embed -->|Document vectors| Worker
+  Worker -->|Chunks, sections and model usage| PG[(postgres)]
+  Worker -->|Primary text and vector index| OS[(opensearch)]
+  Worker -->|Secondary vectors| Qdrant[(qdrant)]
+  Pull[ollama-models: one-shot model pull] -.-> Ollama
 ```
+
+The question diagram shows the sequence orchestrated by FastAPI; stores and model servers do not call each other directly. `worker.py` processes uploads and retries; it is not called for each question. Redis cache hits skip OpenSearch retrieval, reranking, and answer generation. Only the latest two Q&A turns enter the answer prompt because Ollama is configured for a 4,096-token context; earlier questions are also included in the retrieval query, and the Q&A context is included in cache keys.
 
 ## Deployment target
 
@@ -42,18 +71,19 @@ flowchart LR
 | `api` | FastAPI authentication, paper controls, retrieval, citations, cache, and metrics |
 | `worker` | Docling CPU layout/OCR/table extraction, Qwen figure descriptions, indexing |
 | `web` | React UI served by nginx; reverse proxy for `/api` |
-| `postgres` | Users, sessions, papers, conversations, answers, feedback, metrics |
+| `postgres` | Users, sessions, papers, conversations, answers, feedback, and per-model usage metrics |
 | `redis` | Ingestion queue and exact/semantic answer cache |
-| `qdrant` | Secondary passage vector store retained for paper toggles and migration |
+| `qdrant` | Secondary passage vector store written during ingestion; not used by live question answering |
 | `opensearch` | Primary 2,048-dimension cosine k-NN and keyword index; hybrid retrieval |
 | `embed` | Nemotron 3 Embed 1B BF16 on vLLM ROCm |
 | `rerank` | Llama Nemotron Rerank 1B v2 on vLLM ROCm |
 | `ollama` | Nemotron 3 Nano 4B answer model and Qwen2.5-VL 7B figure model |
+| `ollama-models` | One-shot startup service that pulls or checks the two Ollama models, then exits |
 | `ngrok` | Public HTTPS tunnel for `web`, started with the rest of the stack |
 
 Docling is installed as a Python library in the worker image. OCR uses the Tesseract CLI on CPU. Figures extracted by Docling are described through the Ollama Qwen vision model. The worker retains page and section metadata, extracts tables, and chunks text within each page/section. The API fuses the top 12 OpenSearch vector and top 12 keyword matches by reciprocal rank before reranking up to 24 candidates. The Pydantic AI agent uses Ollama for typed answers, can call a hybrid retrieval tool for more evidence, and validates citation IDs against the evidence it saw.
 
-The 16 GiB RX 7800 XT limits model size. vLLM hosts the Hugging Face Nemotron 3 Embed 1B and optional Nemotron Rerank 1B simultaneously; Ollama hosts quantized Nemotron 3 Nano 4B for answers and loads Qwen2.5-VL 7B for figure description during ingestion. Ollama loads one model at a time and uses a 4,096-token context. The larger Nemotron 30B variant is not used because it does not fit this allocation. Hugging Face model files are cached in the host volume.
+The 16 GiB RX 7800 XT limits model size. vLLM hosts the Hugging Face Nemotron 3 Embed 1B and Nemotron Rerank 1B simultaneously; Ollama hosts quantized Nemotron 3 Nano 4B for answers and loads Qwen2.5-VL 7B for figure description during ingestion. Ollama loads one model at a time and uses a 4,096-token context. The larger Nemotron 30B variant is not used because it does not fit this allocation. Hugging Face model files are cached in the host volume.
 
 ## Start the environment
 
@@ -112,14 +142,14 @@ If another computer cannot connect while both host checks pass, verify that it c
 
 1. An admin uploads a PDF. It starts inactive with status `processing`. The Manage papers page polls every ten seconds and shows the current stage and milestone progress. Docling does not report a reliable page-by-page percentage during OCR, so the bar may pause at the OCR stage until extraction completes.
 2. The worker extracts and indexes the paper. Status becomes `ready` or `failed`; the admin can retry a failure. Existing ready papers are marked 100% when the schema migration runs.
-3. The admin switches a ready paper to Active. Only active paper IDs are included in Qdrant and OpenSearch retrieval filters.
+3. The admin switches a ready paper to Active. Only active paper IDs are sent to OpenSearch retrieval; Qdrant retains secondary vectors but is not queried for answers.
 4. The user asks a question. A cached validated answer may be served; otherwise the API embeds, retrieves, reranks, generates, validates citation labels against supplied evidence, and records the request.
 5. Turning the paper off changes the corpus epoch used by the cache, preventing stale cited answers from being returned.
+6. The admin can permanently delete a finished paper, which removes its PDF, extracted figures, vectors, keyword records, and paper metadata. Existing conversation answers remain for the admin audit log.
 
 Admins can open **Manage papers → View extracted data** to inspect the stored Docling evidence for each paper. The view shows page and section labels, full text chunks, Markdown tables, and figure descriptions, with filters for kind, section, and content. Figure records can open the extracted image, and every chunk links to its PDF page. This view reflects the chunks saved by the worker; the full intermediate Docling document is not retained.
 
 Admins can also open **Manage papers → View embeddings** to inspect indexed OpenSearch passages, the live k-NN mapping, and full vectors. **Answer dashboard** shows live configured models and PostgreSQL-backed answer volume, response latency, conversations, and model usage. Date, user, paper, and cache filters apply to the graphs and recent-answer list. The most recent two question/answer turns from the selected conversation are included in the answer prompt; previous questions also inform retrieval, and both question and answer history is included in cache keys. See `EVIDENCE.md` for source locations, live inspection commands, and which records can be read with `cat`.
-6. The admin can permanently delete a finished paper, which removes its PDF, extracted figures, vectors, keyword records, and paper metadata. Existing conversation answers remain for the admin audit log.
 
 The selected conversation is remembered in the browser tab and restored after a reload. Questions continue that conversation until the user chooses **New conversation**. The message area scrolls independently while the question box remains visible. Press **Enter** to send or **Alt+Enter** for a newline. Citations show a short excerpt selected from the stored evidence; the first is expanded and the rest can be opened. Figure excerpts are labeled as generated image descriptions. The PDF link remains the source to check. The latest two question/answer turns help resolve references in follow-up questions, and cache keys include that context. An admin can delete an individual answer from **Answer dashboard** or delete an entire conversation from **All conversations**. Deletion removes the corresponding PostgreSQL records and clears that user's Redis answer cache, including its vector-search entries. Qdrant and OpenSearch contain paper evidence, not conversation content.
 
